@@ -594,7 +594,7 @@ func setAppOauthGroupsClaim(ctx context.Context, d *schema.ResourceData, meta in
 				Detail: "The groups_claim block was configured but will NOT be written to the app because the " +
 					"Okta provider is using OAuth 2.0 credentials (private_key or access_token). " +
 					"groups_claim requires SSWS API token authentication. " +
-										"The app was created/updated successfully but the groups claim is absent from its Sign On configuration. " +
+					"The app was created/updated successfully but the groups claim is absent from its Sign On configuration. " +
 					"To configure a groups claim, switch to SSWS token auth or use okta_auth_server_claim (requires Custom Authorization Server).",
 			},
 		}

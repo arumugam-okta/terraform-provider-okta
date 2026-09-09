@@ -39,6 +39,7 @@ func TestAccResourceOktaDefaultPasswordPolicy_crud(t *testing.T) {
 					resource.TestCheckResourceAttr(resourceName, "status", idaas.StatusActive),
 					resource.TestCheckResourceAttr(resourceName, "sms_recovery", idaas.StatusInactive),
 					resource.TestCheckResourceAttr(resourceName, "password_history_count", "0"),
+					resource.TestCheckResourceAttr(resourceName, "password_max_consecutive_chars", "3"),
 				),
 			},
 			{
@@ -48,6 +49,7 @@ func TestAccResourceOktaDefaultPasswordPolicy_crud(t *testing.T) {
 					resource.TestCheckResourceAttr(resourceName, "status", idaas.StatusActive),
 					resource.TestCheckResourceAttr(resourceName, "sms_recovery", idaas.StatusInactive),
 					resource.TestCheckResourceAttr(resourceName, "password_history_count", "0"),
+					resource.TestCheckResourceAttr(resourceName, "password_max_consecutive_chars", "3"),
 				),
 			},
 			{

@@ -77,6 +77,11 @@ func resourcePolicyPassword() *schema.Resource {
 				Description: "Check Passwords Against Common Password Dictionary. Default: `false`",
 				Default:     false,
 			},
+			"password_max_consecutive_chars": {
+				Type:        schema.TypeInt,
+				Optional:    true,
+				Description: "Specifies the maximum number of consecutive repeating characters that can be used in a password. Valid values: 1 through 72. Only supported for Okta Identity Engine orgs.",
+			},
 			"password_max_age_days": {
 				Type:        schema.TypeInt,
 				Optional:    true,
@@ -242,6 +247,9 @@ func resourcePolicyPasswordRead(ctx context.Context, d *schema.ResourceData, met
 		if pw.Complexity.Dictionary != nil && pw.Complexity.Dictionary.Common != nil {
 			_ = d.Set("password_dictionary_lookup", pw.Complexity.Dictionary.Common.GetExclude())
 		}
+		if v, ok := maxConsecutiveRepeatingChars(pw.Complexity); ok {
+			_ = d.Set("password_max_consecutive_chars", v)
+		}
 	}
 	if pw != nil && pw.Age != nil {
 		if pw.Age.MaxAgeDays != nil {
@@ -383,6 +391,9 @@ func buildPasswordPolicy(d *schema.ResourceData) *v6okta.PasswordPolicy {
 			UserLockoutNotificationChannels: utils.ConvertInterfaceToStringSet(d.Get("password_lockout_notification_channels")),
 		},
 	}
+	if maxConsecutiveChars, ok := d.GetOk("password_max_consecutive_chars"); ok {
+		setMaxConsecutiveRepeatingChars(passwordSettings.Complexity, maxConsecutiveChars.(int))
+	}
 	logoutEnabled := d.Get("breached_password_logout_enabled").(bool)
 	delegatedWorkflowId := d.Get("breached_password_delegated_workflow_id").(string)
 	if logoutEnabled || delegatedWorkflowId != "" {
@@ -440,4 +451,31 @@ func getExcludedAttrs(excludeFirstName, excludeLastName bool) []string {
 		excludedAttrs = append(excludedAttrs, "lastName")
 	}
 	return excludedAttrs
+}
+
+// maxConsecutiveRepeatingCharacters is missing from the okta-sdk-golang/v6
+// PasswordPolicyPasswordSettingsComplexity type (it only has the wrong,
+// stale field/JSON key MaxConsecutiveCharacters/maxConsecutiveCharacters),
+// so it's set and read via AdditionalProperties instead.
+const maxConsecutiveRepeatingCharsKey = "maxConsecutiveRepeatingCharacters"
+
+func setMaxConsecutiveRepeatingChars(c *v6okta.PasswordPolicyPasswordSettingsComplexity, v int) {
+	if c.AdditionalProperties == nil {
+		c.AdditionalProperties = map[string]interface{}{}
+	}
+	c.AdditionalProperties[maxConsecutiveRepeatingCharsKey] = v
+}
+
+func maxConsecutiveRepeatingChars(c *v6okta.PasswordPolicyPasswordSettingsComplexity) (int, bool) {
+	if c == nil {
+		return 0, false
+	}
+	switch v := c.AdditionalProperties[maxConsecutiveRepeatingCharsKey].(type) {
+	case float64:
+		return int(v), true
+	case int:
+		return v, true
+	default:
+		return 0, false
+	}
 }

@@ -12,11 +12,12 @@ Creates a Password Policy. This resource allows you to create and configure a Pa
 
 ```terraform
 resource "okta_policy_password" "example" {
-  name                   = "example"
-  status                 = "ACTIVE"
-  description            = "Example"
-  password_history_count = 4
-  groups_included        = ["${data.okta_group.everyone.id}"]
+  name                           = "example"
+  status                         = "ACTIVE"
+  description                    = "Example"
+  password_history_count         = 4
+  password_max_consecutive_chars = 3
+  groups_included                = ["${data.okta_group.everyone.id}"]
 }
 ```
 
@@ -46,6 +47,7 @@ resource "okta_policy_password" "example" {
 - `password_history_count` (Number) Number of distinct passwords that must be created before they can be reused: 0 = none. Default: `0`
 - `password_lockout_notification_channels` (Set of String) Notification channels to use to notify a user when their account has been locked.
 - `password_max_age_days` (Number) Length in days a password is valid before expiry: 0 = no limit. Default: `0`
+- `password_max_consecutive_chars` (Number) Specifies the maximum number of consecutive repeating characters that can be used in a password. Valid values: 1 through 72. Only supported for Okta Identity Engine orgs.
 - `password_max_lockout_attempts` (Number) Number of unsuccessful login attempts allowed before lockout: 0 = no limit. Default: `10`
 - `password_min_age_minutes` (Number) Minimum time interval in minutes between password changes: 0 = no limit. Default: `0`
 - `password_min_length` (Number) Minimum password length. Default: `8`

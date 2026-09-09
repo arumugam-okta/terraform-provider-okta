@@ -92,6 +92,11 @@ func resourcePolicyPasswordDefault() *schema.Resource {
 				Description: "Check Passwords Against Common Password Dictionary. Default: `false`",
 				Default:     false,
 			},
+			"password_max_consecutive_chars": {
+				Type:        schema.TypeInt,
+				Optional:    true,
+				Description: "Specifies the maximum number of consecutive repeating characters that can be used in a password. Valid values: 1 through 72. Only supported for Okta Identity Engine orgs.",
+			},
 			"password_max_age_days": {
 				Type:        schema.TypeInt,
 				Optional:    true,
@@ -275,6 +280,9 @@ func resourcePolicyPasswordDefaultRead(ctx context.Context, d *schema.ResourceDa
 		if pw.Complexity.Dictionary != nil && pw.Complexity.Dictionary.Common != nil {
 			_ = d.Set("password_dictionary_lookup", pw.Complexity.Dictionary.Common.GetExclude())
 		}
+		if v, ok := maxConsecutiveRepeatingChars(pw.Complexity); ok {
+			_ = d.Set("password_max_consecutive_chars", v)
+		}
 		if pw.Complexity.MinLength != nil {
 			_ = d.Set("password_min_length", int(*pw.Complexity.MinLength))
 		}
@@ -414,6 +422,9 @@ func buildDefaultPasswordPolicy(d *schema.ResourceData) *v6okta.PasswordPolicy {
 			ShowLockoutFailures:             utils.BoolPtr(d.Get("password_show_lockout_failures").(bool)),
 			UserLockoutNotificationChannels: utils.ConvertInterfaceToStringSet(d.Get("password_lockout_notification_channels")),
 		},
+	}
+	if maxConsecutiveChars, ok := d.GetOk("password_max_consecutive_chars"); ok {
+		setMaxConsecutiveRepeatingChars(passwordSettings.Complexity, maxConsecutiveChars.(int))
 	}
 	logoutEnabled := d.Get("breached_password_logout_enabled").(bool)
 	delegatedWorkflowId := d.Get("breached_password_delegated_workflow_id").(string)
